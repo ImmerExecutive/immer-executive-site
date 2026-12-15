@@ -63,6 +63,15 @@ export const PARTNERS_DATA = [
         category: "Accompagnement"
     },
     {
+        name: "Bernard Gindre",
+        role: "Direction Marketing & Communication\nDirecteur du programme Acte III",
+        initial: "BG",
+        photo: "/team/bernard-gindre.jpg",
+        email: "bernard.gindre@immer-executive.com",
+        linkedin: "https://www.linkedin.com/in/bernardgindre/",
+        category: "Accompagnement"
+    },
+    {
         name: "Thibaut de Solages",
         role: "Mentoring de dirigeants · Réalignement stratégique & opérationnel",
         initial: "TS",
@@ -78,15 +87,6 @@ export const PARTNERS_DATA = [
         photo: "/team/hugues-franc.png",
         email: "hugues.franc@immer-executive.com",
         linkedin: "https://www.linkedin.com/in/huguesfranc/",
-        category: "Soutien opérationnel"
-    },
-    {
-        name: "Bernard Gindre",
-        role: "Direction Marketing & Communication à temps partagé",
-        initial: "BG",
-        photo: "/team/bernard-gindre.jpg",
-        email: "bernard.gindre@immer-executive.com",
-        linkedin: "https://www.linkedin.com/in/bernardgindre/",
         category: "Soutien opérationnel"
     },
     {
