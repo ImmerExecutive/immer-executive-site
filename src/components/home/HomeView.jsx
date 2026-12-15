@@ -72,7 +72,7 @@ export function HomeView({ services, partners, onNavigatePrestation }) {
                                             )}
                                         </div>
                                         <h4 className="font-cormorant font-semibold text-xl leading-tight text-bleu-nuit">{p.name}</h4>
-                                        <p className="mt-1 text-[13px] leading-snug text-bleu-nuit/60">{p.role}</p>
+                                        <p className="mt-1 text-[13px] leading-snug text-bleu-nuit/60 whitespace-pre-line">{p.role}</p>
                                         {p.linkedin && (
                                             <a
                                                 href={p.linkedin}

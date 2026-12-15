@@ -55,7 +55,7 @@ export const PARTNERS_DATA = [
     },
     {
         name: "Marc de Briançon",
-        role: "Mentoring de dirigeants · Conférencier",
+        role: "Mentoring de dirigeants · Conférencier\nDirecteur du programme Acte III",
         initial: "MB",
         photo: "/team/marc-de-briancon.png",
         email: "marc.debriancon@immer-executive.com",
