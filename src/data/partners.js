@@ -91,7 +91,7 @@ export const PARTNERS_DATA = [
     },
     {
         name: "Pierre de Surville",
-        role: "Direction Commerciale à temps partagé",
+        role: "Consultant en Développement Commercial",
         initial: "PS",
         photo: "/team/pierre-de-surville.jpg",
         email: "pierre.desurville@immer-executive.com",
