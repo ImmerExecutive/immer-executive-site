@@ -281,9 +281,15 @@ async function closePoll(request, env, pollId) {
         return json(await loadPoll(env, pollId, true));
     }
     const { optionId } = await readJson(request);
+    // Réunion à planifier : clôture possible sans retenir de créneau.
+    if (!optionId && row.type === 'reunion') {
+        const now = new Date().toISOString();
+        await env.SURVEY_DB.prepare('UPDATE polls SET closed_option = NULL, closed_at = ?, last_action_at = ? WHERE id = ?').bind(now, now, pollId).run();
+        return json(await loadPoll(env, pollId, true));
+    }
     const opt = await env.SURVEY_DB.prepare('SELECT id FROM poll_options WHERE id = ? AND poll_id = ?').bind(String(optionId || ''), pollId).first();
     if (!opt) throw new HttpError(400, 'Choisissez le créneau retenu.');
-    await env.SURVEY_DB.prepare('UPDATE polls SET closed_option = ?, last_action_at = ? WHERE id = ?').bind(opt.id, new Date().toISOString(), pollId).run();
+    await env.SURVEY_DB.prepare('UPDATE polls SET closed_option = ?, closed_at = ?, last_action_at = ? WHERE id = ?').bind(opt.id, new Date().toISOString(), new Date().toISOString(), pollId).run();
     return json(await loadPoll(env, pollId, true));
 }
 
@@ -328,6 +334,7 @@ async function loadPoll(env, id, team) {
             allowMaybe: !!poll.allow_maybe,
             limit: poll.slot_limit,
             closedOptionId: poll.closed_option,
+            closed: isClosed(poll),
             createdAt: poll.created_at,
             lastActionAt: poll.last_action_at,
             duration: commonDuration(opts.results),
@@ -342,7 +349,7 @@ async function loadPoll(env, id, team) {
 async function saveResponse(request, env, ctx, pollId, responseId, team) {
     const poll = await getPollRow(env, pollId);
     if (poll.mode === 'entretien') throw new HttpError(400, 'Ce sondage se réserve créneau par créneau.');
-    if (poll.closed_option) throw new HttpError(409, 'Ce sondage est clôturé : les réponses ne peuvent plus être modifiées.');
+    if (isClosed(poll)) throw new HttpError(409, 'Ce sondage est clôturé : les réponses ne peuvent plus être modifiées.');
     const b = await readJson(request);
     const name = text(b.name, 100);
     if (!name) throw new HttpError(400, 'Indiquez votre nom.');
@@ -389,7 +396,7 @@ async function saveResponse(request, env, ctx, pollId, responseId, team) {
 async function deleteResponse(env, ctx, pollId, responseId, team) {
     const poll = await getPollRow(env, pollId);
     if (poll.mode === 'entretien') throw new HttpError(400, 'Utilisez « Libérer » pour annuler une réservation.');
-    if (poll.closed_option) throw new HttpError(409, 'Ce sondage est clôturé : les réponses ne peuvent plus être modifiées.');
+    if (isClosed(poll)) throw new HttpError(409, 'Ce sondage est clôturé : les réponses ne peuvent plus être modifiées.');
     const row = await env.SURVEY_DB.prepare('SELECT name FROM poll_responses WHERE id = ? AND poll_id = ?').bind(responseId, pollId).first();
     if (!row) throw new HttpError(404, 'Cette réponse a déjà été supprimée.');
     const now = new Date().toISOString();
