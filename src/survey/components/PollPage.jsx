@@ -71,7 +71,7 @@ export default function PollPage({ id, team, navigate, notify }) {
     if (poll.type === 'entretien') return <InterviewPage poll={poll} setPoll={setPoll} team={team} navigate={navigate} notify={notify} />;
 
     const options = poll.options;
-    const closed = !!poll.closedOptionId;
+    const closed = !!(poll.closed || poll.closedOptionId);
     const counts = tally(options, poll.responses);
     const others = poll.responses.filter(r => r.id !== edit);
     const othersCounts = tally(options, others);
@@ -134,7 +134,7 @@ export default function PollPage({ id, team, navigate, notify }) {
 
     const closeOn = async (option) => {
         try {
-            const { poll: p } = await api.closePoll(poll.id, option.id);
+            const { poll: p } = await api.closePoll(poll.id, option ? option.id : null);
             setPoll(p);
             setPicking(false);
             setEdit(null);
@@ -275,7 +275,9 @@ export default function PollPage({ id, team, navigate, notify }) {
                 <div className="banner">
                     <div>
                         <p className="libelle">Sondage clôturé</p>
-                        <p style={{ marginTop: 4 }}>{poll.type === 'reunion' ? 'Créneau retenu' : 'Option retenue'} : <b>{chosen ? optionLong(chosen) : ''}</b></p>
+                        <p style={{ marginTop: 4 }}>{chosen
+                            ? <>{poll.type === 'reunion' ? 'Créneau retenu' : 'Option retenue'} : <b>{optionLong(chosen)}</b></>
+                            : 'Aucun créneau n’a été retenu. Les réponses sont figées.'}</p>
                     </div>
                     {team && <button type="button" className="link" onClick={reopen}>Rouvrir le sondage</button>}
                 </div>
@@ -383,10 +385,13 @@ export default function PollPage({ id, team, navigate, notify }) {
 
             {team && !closed && (picking ? (
                 <div className="close-pick">
-                    <p><b>Clôturer le sondage.</b> Choisissez {poll.type === 'reunion' ? 'le créneau retenu' : 'l’option retenue'}. Les réponses seront figées ; aucun email n’est envoyé.</p>
+                    <p><b>Clôturer le sondage.</b> Choisissez {poll.type === 'reunion' ? 'le créneau retenu' : 'l’option retenue'}{poll.type === 'reunion' ? ', ou clôturez sans en retenir' : ''}. Les réponses seront figées ; aucun email n’est envoyé.</p>
                     <div className="chips">
                         {options.map(o => <button key={o.id} type="button" className="chip" onClick={() => closeOn(o)}>{optionShort(o)}</button>)}
                     </div>
+                    {poll.type === 'reunion' && (
+                        <div><button type="button" className="btn ghost small" onClick={() => closeOn(null)}>Clôturer sans retenir de créneau</button></div>
+                    )}
                     <div><button type="button" className="link" onClick={() => setPicking(false)}>Annuler</button></div>
                 </div>
             ) : (
